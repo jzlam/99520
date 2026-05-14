@@ -1,0 +1,128 @@
+---
+title: "Over Time All: Which of the following statements do you agree most?" 
+output: html_notebook
+---
+
+
+```{r}
+library(foreign)
+library(ggplot2)
+library(dplyr)
+
+setwd("/Users/joycelam/Downloads/CMU Classes/Year 2/Summer 2024/99520 Data/English Stata")
+latin_23 = read.dta("Latinobarometro_2023_Eng_Stata_v1_0.dta")
+```
+
+##Which of the following statements do you agree most? Democracy 
+```{r}
+latin_23 = read.dta("Latinobarometro_2023_Eng_Stata_v1_0.dta") #P10STGBS
+latin_17 = read.dta("Latinobarometro2017Eng_v20180117.dta") #P8STGBS
+latin_11 = read.dta("Latinobarometro_2011_eng.dta") #Q13ST
+latin_06 = read.dta("Latinobarometro_2006_datos_eng_v2014_06_27.dta") #P17ST
+latin_00 = read.dta("Latinobarometro_2000_datos_eng_v2014_06_27.dta") #P29ST
+```
+
+```{r}
+#Changes 
+df23 = as.data.frame(table(latin_23$P10STGBS))
+df23$Year = 2023
+#Changes to Percent 
+df23$Percentage <- df23$Freq / sum(df23$Freq) * 100
+#Gets rid of responses that weren't options (IDK man) 
+df23 = df23[df23$Percentage != 0, ]
+#Gets rid of DNK and NA rows
+df23 <- df23[!df23$Var1 %in% c("Does not answer", "Don't know"), ]
+df23$Options = c('Democracy is preferable to any other kind of government',
+                 'Under some circumstances, an authoritarian government can be preferable to a democratic one',
+                 'For people like me, it doesn’t matter whether we have a democratic or non-democratic regime')
+df23 
+                        
+```
+
+
+```{r}
+df17 = as.data.frame(table(latin_17$P8STGBS))
+df17$Year = 2017
+#Changes to Percent 
+df17$Percentage <- df17$Freq / sum(df17$Freq) * 100
+#Gets rid of responses that weren't options (IDK man) 
+df17 = df17[df17$Percentage != 0, ]
+#Gets rid of DNK and NA rows
+df17 <- df17[!df17$Var1 %in% c("No answer/Refused", "Don´t know"), ]
+df17$Options = c('Democracy is preferable to any other kind of government',
+                 'Under some circumstances, an authoritarian government can be preferable to a democratic one',
+                 'For people like me, it doesn’t matter whether we have a democratic or non-democratic regime')
+df17
+```
+
+
+```{r}
+df11 = as.data.frame(table(latin_11$P13ST))
+df11$Year = 2011
+#Changes to Percent 
+df11$Percentage <- df11$Freq / sum(df11$Freq) * 100
+#Gets rid of responses that weren't options (IDK man) 
+df11 = df11[df11$Percentage != 0, ]
+#Gets rid of DNK and NA rows
+df11 <- df11[!df11$Var1 %in% c("No Answer", "Don\xb4t know"), ]
+df11$Options = c('Democracy is preferable to any other kind of government',
+                 'Under some circumstances, an authoritarian government can be preferable to a democratic one',
+                 'For people like me, it doesn’t matter whether we have a democratic or non-democratic regime')
+df11
+```
+
+
+```{r}
+df06 = as.data.frame(table(latin_06$p17st))
+df06$Year = 2006
+#Changes to Percent 
+df06$Percentage <- df06$Freq / sum(df06$Freq) * 100
+#Gets rid of responses that weren't options (IDK man) 
+df06 = df06[df06$Percentage != 0, ]
+#Gets rid of DNK and NA rows
+df06 <- df06[!df06$Var1 %in% c("No answer/Refused", "Don´t know"), ]
+df06$Options = c('Democracy is preferable to any other kind of government',
+                 'Under some circumstances, an authoritarian government can be preferable to a democratic one',
+                 'For people like me, it doesn’t matter whether we have a democratic or non-democratic regime')
+df06
+```
+
+
+```{r}
+df00 = as.data.frame(table(latin_00$P29ST))
+df00$Year = 2000
+#Changes to Percent 
+df00$Percentage <- df00$Freq / sum(df00$Freq) * 100
+#Gets rid of responses that weren't options (IDK man) 
+df00 = df00[df00$Percentage != 0, ]
+#Gets rid of DNK and NA rows
+df00 <- df00[!df00$Var1 %in% c("No answer/Refused", "Don´t know"), ]
+df00$Options = c('Democracy is preferable to any other kind of government',
+                 'Under some circumstances, an authoritarian government can be preferable to a democratic one',
+                 'For people like me, it doesn’t matter whether we have a democratic or non-democratic regime')
+df00
+```
+
+
+```{r}
+P10STGBS_df = rbind(df00,df06,df11,df17,df23)
+```
+
+
+```{r}
+P10STGBS_df 
+
+ggplot(P10STGBS_df, aes(x = factor(Year), y = Percentage, fill = Options)) + 
+  geom_bar(stat = "identity", position = position_dodge()) +
+  scale_fill_viridis_d(name = "Response Type", labels = c(
+  "Democracy is preferable to any other kind of government",
+  "Under some circumstances, an authoritarian government \ncan be preferable to a democratic one",
+  "For people like me, it doesn’t matter whether we have \na democratic or non-democratic regime")) +
+  labs(x = "Year", y = "Percent", title = "Bar Graph of by Year") + 
+  ggtitle("Which of the following statements do you agree most?")
+
+fileName = paste0("time_latin_Which-of-the-following-statements-do-you-agree-most?.png")
+  suppressMessages(ggsave(file.path("/Users/joycelam/Downloads/CMU Classes/Year 2/Summer 2024/99520 Data/Final PNGs/All/Over Time", fileName), bg = "white", dpi=700)) 
+
+```
+

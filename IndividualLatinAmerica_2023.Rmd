@@ -1,0 +1,233 @@
+---
+title: "Individual Country Graphs Code 2023"
+output: html_notebook
+---
+
+```{r}
+library(foreign)
+library(ggplot2)
+library(viridis)
+library(dplyr)
+setwd("/Users/joycelam/Downloads/99520 Data/English Stata")
+latin_23 = read.dta("Latinobarometro_2023_Eng_Stata_v1_0.dta")
+```
+```{r}
+latin_23$idenpa <- trimws(latin_23$idenpa)
+table(latin_23$idenpa )
+
+Bolivia_23 <- subset(latin_23, idenpa == "Bolivia")
+ElSalvador_23 <- subset(latin_23, idenpa == "El Salvador")
+Nicaragua_23 <- subset(latin_23, idenpa == "Nicaragua")
+Venezuela_23 <- subset(latin_23, idenpa == "Venezuela")
+```
+
+
+```{r}
+latin_23$idenpa <- trimws(latin_23$idenpa)
+table(latin_23$idenpa )
+
+Bolivia_23 <- subset(latin_23, idenpa == "Bolivia")
+ElSalvador_23 <- subset(latin_23, idenpa == "El Salvador")
+Nicaragua_23 <- subset(latin_23, idenpa == "Nicaragua")
+Venezuela_23 <- subset(latin_23, idenpa == "Venezuela")
+```
+
+
+```{r}
+datasets = list(Bolivia_23, ElSalvador_23,Venezuela_23)
+country = c("Bolivia", "El Salvador", "Venezuela")
+```
+
+
+##2023: Which of the following statements do you agree most?
+```{r}
+for (i in  1:length(datasets)) {
+  country_P10STGBS = as.data.frame(table(datasets[[i]]$P10STGBS))
+
+  head(country_P10STGBS, 10)
+  #Changes to Percent 
+  country_P10STGBS$Percentage <- country_P10STGBS$Freq / sum(country_P10STGBS$Freq) * 100
+
+  #Gets rid of responses that weren't options (IDK man) 
+  country_P10STGBS = country_P10STGBS[country_P10STGBS$Percentage != 0, ]
+  
+  #Gets rid of DNK and NA rows
+  country_P10STGBS <- country_P10STGBS[!country_P10STGBS$Var1 %in% c("Does not answer", "Don't know"), ]
+  
+  graph = ggplot(country_P10STGBS, aes(x = Var1, y = Percentage, fill = Var1)) + 
+    geom_bar(stat = "identity") + 
+    scale_fill_viridis_d(name = "Response Type", labels = c(
+  "Democracy is preferable to any other kind of government",
+  "Under some circumstances, an authoritarian government \ncan be preferable to a democratic one",
+  "For people like me, it doesn’t matter whether we have \na democratic or non-democratic regime")) +
+    xlab("Responses") + 
+    ggtitle(paste(country[i],"2023: Which of the following statements do you agree most?")) +
+    theme(axis.text.x = element_blank())
+  
+  print(graph)
+  
+  fileName = paste0("23_P10STGBS_", country[[i]], ".png")
+  suppressMessages(ggsave(file.path(paste0("/Users/joycelam/Downloads/99520 Data/Final PNGs/", country[[i]]), fileName), bg = "white", dpi=700))
+}
+```
+
+##2023: In general, would you say you are very satisfied, quite satisfied, \nnot very satisfied, or not at all satisfied with the working of the \ndemocracy  
+```{r}
+for (i in  1:length(datasets)) {
+  country_P11STGBS_A = as.data.frame(table(datasets[[i]]$P11STGBS_A))
+
+  #Adds Percent column
+  country_P11STGBS_A$Percentage <- country_P11STGBS_A$Freq / sum(country_P11STGBS_A$Freq) * 100
+  
+  #Gets rid of responses that weren't options (IDK man) 
+  country_P11STGBS_A = country_P11STGBS_A[country_P11STGBS_A$Percentage != 0, ]
+  
+  #Adds new column that says if it's in group 1 or2
+  country_P11STGBS_A$Group <- ifelse(country_P11STGBS_A$Var1 %in% c("Very satisfied", "Quite satisfied"), "Satisfied", "Not Satisfied")
+  
+  #Removes unnecessary answers
+  country_P11STGBS_A <- country_P11STGBS_A[!country_P11STGBS_A$Var1 %in% c("Does not answer", "Don't know"), ]
+  
+  graph = ggplot(country_P11STGBS_A, aes(x = Group, y = Percentage, fill = Var1)) +
+    geom_bar(stat = "identity", position = "stack") +
+    scale_fill_viridis("Response", discrete = TRUE) +
+    ggtitle(paste(country[i],"2023: In general, would you say you are very satisfied, quite satisfied, \nnot very satisfied, or not at all satisfied with the working of the \ndemocracy in (country) ?")) +
+    xlab("Responses") +
+    theme(axis.text.x = element_blank())
+  
+  print(graph)
+  
+ fileName = paste0("23_P11STGBS_A_", country[[i]], ".png")
+  suppressMessages(ggsave(file.path(paste0("/Users/joycelam/Downloads/99520 Data/Final PNGs/", country[[i]]), fileName), bg = "white", dpi=700)) 
+}
+  
+```
+##2023: Democracy may have problems but it is the best system of government
+```{r}
+for (i in  1:length(datasets)) {
+  country_P18ST_A = as.data.frame(table(datasets[[i]]$P18ST_A))
+
+  #Adds Percent column
+  country_P18ST_A$Percentage <- country_P18ST_A$Freq / sum(country_P18ST_A$Freq) * 100
+  
+  #Gets rid of responses that weren't options (IDK man) 
+  country_P18ST_A = country_P18ST_A[country_P18ST_A$Percentage != 0, ]
+  
+  #Adds new column that says if it's in group 1 or2
+  country_P18ST_A$Group <- ifelse(country_P18ST_A$Var1 %in% c("Strongly agree", "Agree"), "Agree", "Not Agree")
+  
+  #Removes unnecessary answers
+  country_P18ST_A <- country_P18ST_A[!country_P18ST_A$Var1 %in% c("Does not know / Does not answer"), ]
+  
+  graph = ggplot(country_P18ST_A, aes(x = Group, y = Percentage, fill = Var1)) +
+    geom_bar(stat = "identity", position = "stack") +
+    scale_fill_viridis("Response", discrete = TRUE) +
+    ggtitle(paste(country[i],"2023: Democracy may have problems but it is the best system of government")) +
+    xlab("Responses") +
+    theme(axis.text.x = element_blank())
+  
+  print(graph)
+  
+  fileName = paste0("23_P18ST_A_", country[[i]], ".png")
+  suppressMessages(ggsave(file.path(paste0("/Users/joycelam/Downloads/99520 Data/Final PNGs/", country[[i]]), fileName), bg = "white", dpi=700)) 
+}
+```
+
+##2023: For democracy to work diversity of sources must be guaranteed in the media
+```{r}
+for (i in  1:length(datasets)) {
+  country_P18N_D = as.data.frame(table(datasets[[i]]$P18N_D))
+
+  #Adds Percent column
+  country_P18N_D$Percentage <- country_P18N_D$Freq / sum(country_P18N_D$Freq) * 100
+  
+  #Gets rid of responses that weren't options (IDK man) 
+  country_P18N_D = country_P18N_D[country_P18N_D$Percentage != 0, ]
+  
+  #Adds new column that says if it's in group 1 or2
+  country_P18N_D$Group <- ifelse(country_P18N_D$Var1 %in% c("Strongly agree", "Agree"), "Agree", "Not Agree")
+  
+  #Removes unnecessary answers
+  country_P18N_D <- country_P18N_D[!country_P18N_D$Var1 %in% c("Does not know / Does not answer"), ]
+  
+  graph = ggplot(country_P18N_D, aes(x = Group, y = Percentage, fill = Var1)) +
+    geom_bar(stat = "identity", position = "stack") +
+    scale_fill_viridis("Response", discrete = TRUE) +
+    ggtitle(paste(country[i],"2023: For democracy to work diversity of sources must be guaranteed in the media")) +
+    xlab("Responses") +
+    theme(axis.text.x = element_blank())
+  
+  print(graph)
+
+  fileName = paste0("23_P18N_D_", country[[i]], ".png")
+  suppressMessages(ggsave(file.path(paste0("/Users/joycelam/Downloads/99520 Data/Final PNGs/", country[[i]]), fileName), bg = "white", dpi=700)) 
+}
+
+```
+
+##2023: Democracy allows the problems we have to be solved 
+```{r}
+for (i in  1:length(datasets)) {
+  country_P18ST_I = as.data.frame(table(datasets[[i]]$P18ST_I))
+
+  #Adds Percent column
+  country_P18ST_I$Percentage <- country_P18ST_I$Freq / sum(country_P18ST_I$Freq) * 100
+  
+  #Gets rid of responses that weren't options (IDK man) 
+  country_P18ST_I = country_P18ST_I[country_P18ST_I$Percentage != 0, ]
+  
+  #Adds new column that says if it's in group 1 or2
+  country_P18ST_I$Group <- ifelse(country_P18ST_I$Var1 %in% c("Strongly agree", "Agree"), "Agree", "Not Agree")
+  
+  #Removes unnecessary answers
+  country_P18ST_I <- country_P18ST_I[!country_P18ST_I$Var1 %in% c("Does not know / Does not answer"), ]
+  
+  graph = ggplot(country_P18ST_I, aes(x = Group, y = Percentage, fill = Var1)) +
+    geom_bar(stat = "identity", position = "stack") +
+    scale_fill_viridis("Response", discrete = TRUE) +
+    ggtitle(paste(country[i], "2023: Democracy allows the problems we have to be solved "))+
+    xlab("Responses") +
+    theme(axis.text.x = element_blank())
+  
+  print(graph)
+
+  fileName = paste0("23_P18ST_I_", country[[i]], ".png")
+  suppressMessages(ggsave(file.path(paste0("/Users/joycelam/Downloads/99520 Data/Final PNGs/", country[[i]]), fileName), bg = "white", dpi=700)) 
+}
+```
+
+##2023: Some people say that without political parties there can be no \ndemocracy, while other say that democracy can work without parties. Which statement is closer to your views?
+```{r}
+for (i in  1:length(datasets)) {
+  country_P21ST = as.data.frame(table(datasets[[i]]$P21ST))
+
+  #Changes to Percent 
+  country_P21ST$Percentage <- country_P21ST$Freq / sum(country_P21ST$Freq) * 100
+
+  #Gets rid of responses that weren't options (IDK man) 
+  country_P21ST = country_P21ST[country_P21ST$Percentage != 0, ]
+  
+  #Gets rid of DNK and NA rows
+  country_P21ST <- country_P21ST[!country_P21ST$Var1 %in% c("Does not answer", "Don't know"), ]
+  
+  graph = ggplot(country_P21ST, aes(x = Var1, y = Percentage, fill = Var1)) + 
+    geom_bar(stat = "identity") + 
+    scale_fill_viridis_d(name = "Response Type", labels = c(
+  "Democracy is preferable to any other kind of government",
+  "Under some circumstances, an authoritarian government \ncan be preferable to a democratic one",
+  "For people like me, it doesn’t matter whether we have \na democratic or non-democratic regime")) +
+    xlab("Responses") + 
+    ggtitle(paste(country[i], "2023: Some people say that without political parties there can be no \ndemocracy, while other say that democracy can work without parties. Which statement is closer to your views?
+")) +
+    theme(axis.text.x = element_blank())
+  
+  print(graph)
+  
+  fileName = paste0("23_P21ST_", country[[i]], ".png")
+  suppressMessages(ggsave(file.path(paste0("/Users/joycelam/Downloads/99520 Data/Final PNGs/", country[[i]]), fileName), bg = "white", dpi=700))
+}
+```
+
+
+
+

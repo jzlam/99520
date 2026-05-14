@@ -1,0 +1,150 @@
+---
+title: "Over Time Individual: Which of the following statements do you agree most?"
+output: html_notebook
+---
+
+
+```{r}
+library(foreign)
+library(ggplot2)
+library(dplyr)
+
+setwd("/Users/joycelam/Downloads/CMU Classes/Year 2/Summer 2024/99520 Data/English Stata")
+latin_23 = read.dta("Latinobarometro_2023_Eng_Stata_v1_0.dta") #P10STGBS
+latin_17 = read.dta("Latinobarometro2017Eng_v20180117.dta") #P8STGBS
+latin_11 = read.dta("Latinobarometro_2011_eng.dta") #Q13ST
+latin_06 = read.dta("Latinobarometro_2006_datos_eng_v2014_06_27.dta") #P17ST
+latin_00 = read.dta("Latinobarometro_2000_datos_eng_v2014_06_27.dta") #P29ST
+```
+
+```{r}
+latin_23$idenpa <- trimws(latin_23$idenpa)
+
+years = c(23,17,11,06,00)
+question = list("P10STGBS", "P8STGBS", "P13ST", "p17st", "P29ST")
+country = c("Bolivia", "El Salvador", "Venezuela")
+
+Bolivia_23 <- subset(latin_23, idenpa == "Bolivia")
+ElSalvador_23 <- subset(latin_23, idenpa == "El Salvador")
+Nicaragua_23 <- subset(latin_23, idenpa == "Nicaragua")
+Venezuela_23 <- subset(latin_23, idenpa == "Venezuela")
+datasets = list(Bolivia_23, ElSalvador_23,Venezuela_23)
+
+```
+
+```{r}
+for (i in  1:length(datasets))  {  #for each country 
+  final_df = NULL 
+  for (i in 1:length(years)) {
+    df_name <- paste0("df", years[i])
+    df = as.data.frame(table((datasets[[i]][unlist(Question[i])])))
+    
+    
+  }
+```
+
+```{r}
+df17 = subset(latin_17, idenpa == "Bolivia")
+table(df17[["P8STGBS"]])
+
+```
+
+
+
+
+```{r}
+for (i in  1:length(datasets))  {  #for each country 
+  df23 = subset(latin_23, idenpa == country[i]) 
+  question_num <- unlist(question)[1] 
+  df23 = as.data.frame(table(df23[question_num]))
+  df23$Year = 2023
+  #Changes to Percent 
+  df23$Percentage <- df23$Freq / sum(df23$Freq) * 100
+  #Gets rid of responses that weren't options (IDK man) 
+  df23 = df23[df23$Percentage != 0, ]
+  df23 <- df23[!df23[[unlist(question[1])]] %in% c("Does not answer", "Don't know"), ]
+  df23$Options = c('Democracy is preferable to any other kind of government',
+                 'Under some circumstances, an authoritarian government can be preferable to a democratic one',
+                 'For people like me, it doesn’t matter whether we have a democratic or non-democratic regime')
+  #Remove first column 
+  df23 <- df23[, -1]
+  
+  df17 = subset(latin_17, idenpa == country[i]) 
+  question_num = unlist(question[2])
+  df17 = as.data.frame(table(df17[question_num]))
+  df17$Year = 2017
+  #Changes to Percent 
+  df17$Percentage <- df17$Freq / sum(df17$Freq) * 100
+  #Gets rid of responses that weren't options (IDK man) 
+  df17 = df17[df17$Percentage != 0, ]
+  df17 <- df17[!df17[[unlist(question[2])]] %in% c("No answer/Refused", "Don´t know"), ]
+  df17$Options = c('Democracy is preferable to any other kind of government',
+                 'Under some circumstances, an authoritarian government can be preferable to a democratic one',
+                 'For people like me, it doesn’t matter whether we have a democratic or non-democratic regime')
+  df17 <- df17[, -1]
+
+    
+  df11 = subset(latin_11, idenpa == country[i]) 
+  question_num = unlist(question[3])
+  df11 = as.data.frame(table(df11[question_num]))
+  df11$Year = 2011
+  #Changes to Percent 
+  df11$Percentage <- df11$Freq / sum(df11$Freq) * 100
+  #Gets rid of responses that weren't options (IDK man) 
+  df11 = df11[df11$Percentage != 0, ]
+  df11 <- df11[!df11[[question_num]] %in% c("No Answer", "Don\xb4t know"), ]
+  df11$Options = c('Democracy is preferable to any other kind of government',
+                 'Under some circumstances, an authoritarian government can be preferable to a democratic one',
+                 'For people like me, it doesn’t matter whether we have a democratic or non-democratic regime')
+  df11 <- df11[, -1]
+
+  df06 = subset(latin_06, idenpa == country[i]) 
+  question_num = unlist(question[4])
+  df06 = as.data.frame(table(df06[question_num]))
+  df06$Year = 2006
+  #Changes to Percent 
+  df06$Percentage <- df06$Freq / sum(df06$Freq) * 100
+  #Gets rid of responses that weren't options (IDK man) 
+  df06 = df06[df06$Percentage != 0, ]
+  df06 <- df06[!df06[[question_num]] %in% c("No answer/Refused", "Don´t know"), ]
+  df06$Options = c('Democracy is preferable to any other kind of government',
+                 'Under some circumstances, an authoritarian government can be preferable to a democratic one',
+                 'For people like me, it doesn’t matter whether we have a democratic or non-democratic regime')
+  df06 <- df06[, -1]
+
+  
+  df00 = subset(latin_00, idenpa == country[i]) 
+  question_num = unlist(question[5])
+  df00 = as.data.frame(table(df00[question_num]))
+  df00$Year = 2006
+  #Changes to Percent 
+  df00$Percentage <- df00$Freq / sum(df00$Freq) * 100
+  #Gets rid of responses that weren't options (IDK man) 
+  df00 = df00[df00$Percentage != 0, ]
+  df00 <- df00[!df00[[question_num]] %in%  c("No answer/Refused", "Don´t know"), ]
+  df00$Options = c('Democracy is preferable to any other kind of government',
+                 'Under some circumstances, an authoritarian government can be preferable to a democratic one',
+                 'For people like me, it doesn’t matter whether we have a democratic or non-democratic regime')
+  df00 <- df00[, -1]
+  
+  P10STGBS_df = rbind(df00,df06,df11,df17,df23)
+  print(P10STGBS_df)
+  
+  
+  graph = ggplot(P10STGBS_df, aes(x = factor(Year), y = Percentage, fill = Options)) + 
+  geom_bar(stat = "identity", position = position_dodge()) +
+  scale_fill_viridis_d(name = "Response Type", labels = c(
+  "Democracy is preferable to any other kind of government",
+  "Under some circumstances, an authoritarian government \ncan be preferable to a democratic one",
+  "For people like me, it doesn’t matter whether we have \na democratic or non-democratic regime")) +
+  labs(x = "Year", y = "Percent", title = "Bar Graph of by Year") + 
+  ggtitle(paste0(country[i],": Which of the following statements do you agree most?"))
+
+  print(graph)
+  fileName = paste0("time_",country[[i]], "_Which-of-the-following-statements-do-you-agree-most?.png")
+  suppressMessages(ggsave(file.path(paste0("/Users/joycelam/Downloads/CMU Classes/Year 2/Summer 2024/99520 Data/Final PNGs/", country[[i]]), fileName), bg = "white", dpi=700))  
+}
+```
+
+
+##

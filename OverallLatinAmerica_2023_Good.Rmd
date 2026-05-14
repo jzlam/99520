@@ -1,0 +1,243 @@
+---
+title: "R Notebook"
+output:
+  pdf_document: default
+  html_document:
+    df_print: paged
+---
+
+```{r}
+library(foreign)
+library(ggplot2)
+library(viridis)
+
+setwd("/Users/joycelam/Downloads/CMU Classes/Year 2/Summer 2024/99520 Data/English Stata")
+
+# latin_95 = read.dta("Latinobarometro_1995_data_english_v2014_06_27.dta")
+# latin_96 = read.dta("Latinobarometro_1996_datos_english_v2014_06_27.dta")
+# latin_97 = read.dta("Latinobarometro_1997_datos_english_v2014_06_27.dta")
+# latin_98 = read.dta("Latinobarometro_1998_datos_english_v2014_06_27.dta")
+# latin_00 = read.dta("Latinobarometro_2000_datos_eng_v2014_06_27.dta")
+# latin_01 = read.dta("Latinobarometro_2001_datos_english_v2014_06_27.dta")
+# latin_02 = read.dta("Latinobarometro_2002_datos_eng_v2014_06_27.dta")
+# latin_03 = read.dta("Latinobarometro_2003_datos_eng_v2014_06_27.dta")
+# latin_04 = read.dta("Latinobarometro_2004_datos_eng_v2014_06_27.dta")
+# latin_05 = read.dta("Latinobarometro_2005_datos_eng_v2014_06_27.dta")
+# latin_06 = read.dta("Latinobarometro_2006_datos_eng_v2014_06_27.dta")
+# latin_07 = read.dta("Latinobarometro_2007_datos_eng_v2014_06_27.dta")
+# latin_08 = read.dta("Latinobarometro_2008_datos_eng_v2014_06_27.dta")
+# latin_09 = read.dta("Latinobarometro_2009_datos_eng_v2014_06_27.dta")
+# latin_10 = read.dta("Latinobarometro_2010_datos_eng_v2014_06_27.dta")
+# latin_11 = read.dta("Latinobarometro_2011_eng.dta")
+# 
+# latin_13 = read.dta("Latinobarometro2013.dta")
+# 
+# #latin_15 = read.dta("Latinobarometro_2015_Eng.dta") not version 5-12
+# 
+# latin_16 = read.dta("Latinobarometro2016Eng_v20170205.dta")
+# latin_17 = read.dta("Latinobarometro2017Eng_v20180117.dta")
+# latin_18 = read.dta("Latinobarometro_2018_Esp_Stata_v20190303.dta")
+# 
+# latin_20 = read.dta("Latinobarometro_2020_Eng_Stata_v1_0.dta")
+# 
+latin_23 = read.dta("Latinobarometro_2023_Eng_Stata_v1_0.dta")
+#latin = rbind(Latinobarometro_2015_Eng, Latinobarometro_2018_Eng)
+
+#colnames(latin_23)
+#Bolivia ElSalvador Nicaragua Venezuela
+```
+
+# Distribution of responses to Democracy Questions in 2023 for All Latin American Countries
+
+
+```{r}
+library(stringr)
+
+latin23_P10STGBS = as.data.frame(table(latin_23$P10STGBS))
+
+#Changes to Percent 
+latin23_P10STGBS$Percentage <- latin23_P10STGBS$Freq / sum(latin23_P10STGBS$Freq) * 100
+
+#Gets rid of responses that weren't options (IDK man) 
+latin23_P10STGBS = latin23_P10STGBS[latin23_P10STGBS$Percentage != 0, ]
+  
+#Gets rid of DNK and NA rows
+latin23_P10STGBS <- latin23_P10STGBS[!latin23_P10STGBS$Var1 %in% c("Does not answer", "Don't know"), ]
+  
+ggplot(latin23_P10STGBS, aes(x = Var1, y = Percentage, fill = Var1)) + 
+  geom_bar(stat = "identity") + 
+  scale_fill_viridis_d(name = "Response Type", labels = c(
+  "Democracy is preferable to any other kind of government",
+  "Under some circumstances, an authoritarian government \ncan be preferable to a democratic one",
+  "For people like me, it doesn’t matter whether we have \na democratic or non-democratic regime")) +
+    xlab("Responses") + 
+    ggtitle("2023: Which of the following statements do you agree most?") +
+    theme(axis.text.x = element_blank())
+  
+  fileName = paste0("latin23_P10STGBS.png")
+  suppressMessages(ggsave(file.path("/Users/joycelam/Downloads/CMU Classes/Year 2/Summer 2024/99520 Data/Final PNGs/All", fileName), bg = "white", dpi=700)) 
+```
+
+
+```{r}
+latin23_P11STGBS_A = as.data.frame(table(latin_23$P11STGBS_A))
+
+#Adds Percent column
+latin23_P11STGBS_A$Percentage <- latin23_P11STGBS_A$Freq / sum(latin23_P11STGBS_A$Freq) * 100
+  
+#Gets rid of responses that weren't options (IDK man) 
+latin23_P11STGBS_A = latin23_P11STGBS_A[latin23_P11STGBS_A$Percentage != 0, ]
+  
+#Adds new column that says if it's in group 1 or2
+latin23_P11STGBS_A$Group <- ifelse(latin23_P11STGBS_A$Var1 %in% c("Very satisfied", "Quite satisfied"), "Satisfied", "Not Satisfied")
+  
+#Removes unnecessary answers
+latin23_P11STGBS_A <- latin23_P11STGBS_A[!latin23_P11STGBS_A$Var1 %in% c("Does not answer", "Don't know"), ]
+  
+ggplot(latin23_P11STGBS_A, aes(x = Group, y = Percentage, fill = Var1)) +
+    geom_bar(stat = "identity", position = "stack") +
+    scale_fill_viridis("Response", discrete = TRUE) +
+    ggtitle("2023: In general, would you say you are very satisfied, quite satisfied, \nnot very satisfied, or not at all satisfied with the working of the \ndemocracy in (country) ?") +
+    xlab("Responses") +
+    theme(axis.text.x = element_blank())
+  
+  fileName = paste0("latin23_P11STGBS_A.png")
+  suppressMessages(ggsave(file.path("/Users/joycelam/Downloads/CMU Classes/Year 2/Summer 2024/99520 Data/Final PNGs/All", fileName), bg = "white", dpi=700)) 
+```
+
+
+```{r}
+latin23_P18ST_A = as.data.frame(table(latin_23$P18ST_A))
+
+#Adds Percent column
+latin23_P18ST_A$Percentage <- latin23_P18ST_A$Freq / sum(latin23_P18ST_A$Freq) * 100
+  
+#Gets rid of responses that weren't options (IDK man) 
+latin23_P18ST_A = latin23_P18ST_A[latin23_P18ST_A$Percentage != 0, ]
+  
+#Adds new column that says if it's in group 1 or2
+latin23_P18ST_A$Group <- ifelse(latin23_P18ST_A$Var1 %in% c("Strongly agree", "Agree"), "Agree", "Not Agree")
+  
+#Removes unnecessary answers
+latin23_P18ST_A <- latin23_P18ST_A[!latin23_P18ST_A$Var1 %in% c("Does not know / Does not answer"), ]
+  
+ggplot(latin23_P18ST_A, aes(x = Group, y = Percentage, fill = Var1)) +
+    geom_bar(stat = "identity", position = "stack") +
+    scale_fill_viridis("Response", discrete = TRUE) +
+    ggtitle("2023: Democracy may have problems but it is the best system of government") +
+    xlab("Responses") +
+    theme(axis.text.x = element_blank())
+  
+  fileName = "latin23_P18ST_A.png"
+  suppressMessages(ggsave(file.path("/Users/joycelam/Downloads/CMU Classes/Year 2/Summer 2024/99520 Data/Final PNGs/All", fileName), bg = "white", dpi=700)) 
+```
+
+
+##P18STM_B Generally speaking, would you say that (country) is governed by a few \npowerful groups in their own interest? Or is it governed for the good of all?
+
+
+##P21ST Some people say that without political parties there can be no \ndemocracy, while other say that democracy can work without parties. Which statement is closer to your views?
+```{r}
+latin23_P21ST = as.data.frame(table(datasets[[i]]$P21ST))
+
+#Changes to Percent 
+latin23_P21ST$Percentage <- latin23_P21ST$Freq / sum(latin23_P21ST$Freq) * 100
+
+#Gets rid of responses that weren't options (IDK man) 
+latin23_P21ST = latin23_P21ST[latin23_P21ST$Percentage != 0, ]
+  
+#Gets rid of DNK and NA rows
+latin23_P21ST <- latin23_P21ST[!latin23_P21ST$Var1 %in% c("Does not answer", "Don't know"), ]
+  
+ggplot(latin23_P21ST, aes(x = Var1, y = Percentage, fill = Var1)) + 
+    geom_bar(stat = "identity") + 
+    scale_fill_viridis_d(name = "Response Type") +
+    xlab("Responses") + 
+    ggtitle("2023: Some people say that without political parties there can be no \ndemocracy, while other say that democracy can work without parties. Which statement is closer to your views?
+") +
+    theme(axis.text.x = element_blank())
+  
+fileName = "latin23_P18STM_B.png"
+  suppressMessages(ggsave(file.path("/Users/joycelam/Downloads/CMU Classes/Year 2/Summer 2024/99520 Data/Final PNGs/All", fileName), bg = "white", dpi=700))
+```
+
+##P18N_D For democracy to work diversity of sources must be guaranteed in the media
+```{r}
+ggplot(latin_23, aes(x = P18N_D, fill = P18N_D)) +
+  geom_bar()  +
+  scale_fill_viridis(discrete = TRUE, name = "Response Type") + 
+  ggtitle("For democracy to work diversity of sources must be guaranteed in the media") +
+  xlab("Responses") + 
+  theme(legend.position = "none")
+
+latin23_P18N_D = as.data.frame(table(latin_23$P18N_D))
+
+#Adds Percent column
+latin23_P18N_D$Percentage <- latin23_P18N_D$Freq / sum(latin23_P18N_D$Freq) * 100
+  
+#Gets rid of responses that weren't options (IDK man) 
+latin23_P18N_D = latin23_P18N_D[latin23_P18N_D$Percentage != 0, ]
+  
+#Adds new column that says if it's in group 1 or2
+latin23_P18N_D$Group <- ifelse(latin23_P18N_D$Var1 %in% c("Strongly agree", "Agree"), "Agree", "Not Agree")
+  
+  #Removes unnecessary answers
+latin23_P18N_D <- latin23_P18N_D[!latin23_P18N_D$Var1 %in% c("Does not know / Does not answer"), ]
+  
+ggplot(latin23_P18N_D, aes(x = Group, y = Percentage, fill = Var1)) +
+    geom_bar(stat = "identity", position = "stack") +
+    scale_fill_viridis("Response", discrete = TRUE) +
+    ggtitle(paste("2023: For democracy to work diversity of sources must be guaranteed in the media")) +
+    xlab("Responses") +
+    theme(axis.text.x = element_blank())
+  
+  fileName = "latin23_P18N_D.png"
+  suppressMessages(ggsave(file.path("/Users/joycelam/Downloads/CMU Classes/Year 2/Summer 2024/99520 Data/Final PNGs/All", fileName), bg = "white", dpi=700))
+```
+
+
+##P18ST_I Democracy allows the problems we have to be solved
+```{r}
+latin23_P18ST_I = as.data.frame(table(datasets[[i]]$P18ST_I))
+
+  #Adds Percent column
+  latin23_P18ST_I$Percentage <- latin23_P18ST_I$Freq / sum(latin23_P18ST_I$Freq) * 100
+  
+  #Gets rid of responses that weren't options (IDK man) 
+  latin23_P18ST_I = latin23_P18ST_I[latin23_P18ST_I$Percentage != 0, ]
+  
+  #Adds new column that says if it's in group 1 or2
+  latin23_P18ST_I$Group <- ifelse(latin23_P18ST_I$Var1 %in% c("Strongly agree", "Agree"), "Agree", "Not Agree")
+  
+  #Removes unnecessary answers
+  latin23_P18ST_I <- latin23_P18ST_I[!latin23_P18ST_I$Var1 %in% c("Does not know / Does not answer"), ]
+  
+ggplot(latin23_P18ST_I, aes(x = Group, y = Percentage, fill = Var1)) +
+    geom_bar(stat = "identity", position = "stack") +
+    scale_fill_viridis("Response", discrete = TRUE) +
+    ggtitle("2023: Democracy allows the problems we have to be solved")+
+    xlab("Responses") +
+    theme(axis.text.x = element_blank())
+
+
+  fileName = "latin23_P18ST_I.png"
+  suppressMessages(ggsave(file.path("/Users/joycelam/Downloads/CMU Classes/Year 2/Summer 2024/99520 Data/Final PNGs/All", fileName), bg = "white", dpi=700)) 
+```
+
+```{r}
+ggplot(latin_23, aes(x = P21ST, fill = P21ST)) +
+  geom_bar() +
+  scale_fill_viridis(discrete = TRUE, name = "Response Type", labels = c(
+ "NA", 
+ "Without political parties \nthere can be no democracy",
+ "Democracy can work without \nparties.",
+ "DNK"))   +
+  ggtitle("Some people say that without political parties there can be no \ndemocracy, while other say that democracy can work without parties. Which statement is closer to your views?
+") +
+  xlab("Responses") +
+  scale_x_discrete(labels = c(0,1,2,3,8)) 
+
+
+
+```
+

@@ -1,0 +1,96 @@
+---
+title: "Over Time All: In general, would you say you are very satisfied, quite satisfied, not very satisfied, or not at all satisfied with the working of the democracy "
+output: html_notebook
+---
+
+##In general, would you say you are very satisfied, quite satisfied, \nnot very satisfied, or not at all satisfied with the working of the \ndemocracy  
+
+```{r}
+setwd("/Users/joycelam/Downloads/CMU Classes/Year 2/Summer 2024/99520 Data/English Stata/")
+
+years = c(1995, 2000, 2010, 2017,  2023  )
+questions = c("p21","P30ST","Q11ST_A" ,"Q9STGBS.A" , "P11STGBS_A")
+
+latin_95 = read.dta("Latinobarometro_1995_data_english_v2014_06_27.dta")
+latin_00 = read.dta("Latinobarometro_2000_datos_eng_v2014_06_27.dta")
+latin_10 = read.dta("Latinobarometro_2010_datos_eng_v2014_06_27.dta")
+latin_17 = read.dta("Latinobarometro2017Eng_v20180117.dta")
+latin_23 = read.dta("Latinobarometro_2023_Eng_Stata_v1_0.dta")
+
+(table(latin_23$idenpa))
+```
+
+
+
+
+```{r}
+df_95 = as.data.frame(table(latin_95$p21))
+#Adds Percent column
+df_95$Percentage <- df_95$Freq / sum(df_95$Freq) * 100
+#Gets rid of responses that weren't options (IDK man) 
+df_95 = df_95[df_95$Percentage != 0, ]
+#Adds new column that says if it's in group 1 or2
+df_95$Group <- ifelse(df_95$Var1 %in% c("Very satisfied", "Rather satisfied"), "Satisfied", "Not Satisfied")
+#Removes unnecessary answers
+df_95 <- df_95[!df_95$Var1 %in% c("No answer/Refused", "Don´t know"), ]
+df_95$Year = 1995
+
+df_00 = as.data.frame(table(latin_00$P30ST))
+#Adds Percent column
+df_00$Percentage <- df_00$Freq / sum(df_00$Freq) * 100
+#Gets rid of responses that weren't options (IDK man) 
+df_00 = df_00[df_00$Percentage != 0, ]
+#Adds new column that says if it's in group 1 or2
+df_00$Group <- ifelse(df_00$Var1 %in% c("Very satisfied", "Rather satisfied"),"Satisfied", "Not Satisfied")
+#Removes unnecessary answers
+df_00 <- df_00[!df_00$Var1 %in% c("No answer/Refused", "Don´t know"), ]
+df_00$Year = 2000
+
+df_10 = as.data.frame(table(latin_10$P11ST_A))
+#Adds Percent column
+df_10$Percentage <- df_10$Freq / sum(df_10$Freq) * 100
+#Gets rid of responses that weren't options (IDK man) 
+df_10 = df_10[df_10$Percentage != 0, ]
+#Adds new column that says if it's in group 1 or2
+df_10$Group <- ifelse(df_10$Var1 %in% c("Very satisfied", "Rather satisfied"),"Satisfied", "Not Satisfied")
+#Removes unnecessary answers
+df_10 <- df_10[!df_10$Var1 %in% c("No answer/Refused", "Don´t know"), ]
+df_10$Year = 2010
+
+df_17 = as.data.frame(table(latin_17$P9STGBSC_A))
+#Adds Percent column
+df_17$Percentage <- df_17$Freq / sum(df_17$Freq) * 100
+#Gets rid of responses that weren't options (IDK man) 
+df_17 = df_17[df_17$Percentage != 0, ]
+#Adds new column that says if it's in group 1 or2
+df_17$Group <- ifelse(df_17$Var1 %in% c("Very satisfied", "Rather satisfied"),"Satisfied", "Not Satisfied")
+#Removes unnecessary answers
+df_17 <- df_17[!df_17$Var1 %in% c("No answer/Refused", "Don´t know"), ]
+df_17$Year = 2017
+
+df_23 = as.data.frame(table(latin_23$P11STGBS_A))
+#Adds Percent column
+df_23$Percentage <- df_23$Freq / sum(df_23$Freq) * 100
+#Gets rid of responses that weren't options (IDK man) 
+df_23 = df_23[df_23$Percentage != 0, ]
+#Adds new column that says if it's in group 1 or 2
+df_23$Group <- ifelse(df_23$Var1 %in% c("Very satisfied", "Quite satisfied"), "Satisfied", "Not Satisfied")
+#Removes unnecessary answers
+df_23 <- df_23[!df_23$Var1 %in% c("Does not answer", "Don't know"), ]
+df_23$Year = 2023
+
+df = rbind(df_95,df_00,df_10,df_17,df_23)
+```
+
+
+```{r}
+ggplot(df, aes(x = factor(Year), y = Percentage, fill = Group)) +
+    geom_bar(stat = "identity", position = "stack") +
+    scale_fill_viridis("Response", discrete = TRUE) +
+    ggtitle("In general, would you say you are very satisfied, quite satisfied, \nnot very satisfied, or not at all satisfied with the working of the \ndemocracy in (country) ?") +
+    xlab("Responses") 
+
+fileName = paste0("time_latin_very satisfied, quite satisfied, not v.png")
+  suppressMessages(ggsave(file.path("/Users/joycelam/Downloads/CMU Classes/Year 2/Summer 2024/99520 Data/Final PNGs/All/Over Time", fileName), bg = "white", dpi=700)) 
+
+```

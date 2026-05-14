@@ -1,0 +1,291 @@
+---
+title: "R Notebook"
+output:
+  pdf_document: default
+  html_document:
+    df_print: paged
+---
+
+```{r}
+library(foreign)
+library(ggplot2)
+library(viridis)
+
+setwd("/Users/joycelam/Downloads/CMU Classes/Year 2/Summer 2024/99520 Data/English Stata")
+
+# latin_95 = read.dta("Latinobarometro_1995_data_english_v2014_06_27.dta")
+# latin_96 = read.dta("Latinobarometro_1996_datos_english_v2014_06_27.dta")
+# latin_97 = read.dta("Latinobarometro_1997_datos_english_v2014_06_27.dta")
+# latin_98 = read.dta("Latinobarometro_1998_datos_english_v2014_06_27.dta")
+# latin_00 = read.dta("Latinobarometro_2000_datos_eng_v2014_06_27.dta")
+# latin_01 = read.dta("Latinobarometro_2001_datos_english_v2014_06_27.dta")
+# latin_02 = read.dta("Latinobarometro_2002_datos_eng_v2014_06_27.dta")
+# latin_03 = read.dta("Latinobarometro_2003_datos_eng_v2014_06_27.dta")
+# latin_04 = read.dta("Latinobarometro_2004_datos_eng_v2014_06_27.dta")
+# latin_05 = read.dta("Latinobarometro_2005_datos_eng_v2014_06_27.dta")
+# latin_06 = read.dta("Latinobarometro_2006_datos_eng_v2014_06_27.dta")
+# latin_07 = read.dta("Latinobarometro_2007_datos_eng_v2014_06_27.dta")
+# latin_08 = read.dta("Latinobarometro_2008_datos_eng_v2014_06_27.dta")
+# latin_09 = read.dta("Latinobarometro_2009_datos_eng_v2014_06_27.dta")
+# latin_10 = read.dta("Latinobarometro_2010_datos_eng_v2014_06_27.dta")
+# latin_11 = read.dta("Latinobarometro_2011_eng.dta")
+# 
+# latin_13 = read.dta("Latinobarometro2013.dta")
+# 
+# #latin_15 = read.dta("Latinobarometro_2015_Eng.dta") not version 5-12
+# 
+# latin_16 = read.dta("Latinobarometro2016Eng_v20170205.dta")
+# latin_17 = read.dta("Latinobarometro2017Eng_v20180117.dta")
+# latin_18 = read.dta("Latinobarometro_2018_Esp_Stata_v20190303.dta")
+# 
+# latin_20 = read.dta("Latinobarometro_2020_Eng_Stata_v1_0.dta")
+# 
+latin_23 = read.dta("Latinobarometro_2023_Eng_Stata_v1_0.dta")
+#latin = rbind(Latinobarometro_2015_Eng, Latinobarometro_2018_Eng)
+
+#colnames(latin_23)
+#Bolivia ElSalvador Nicaragua Venezuela
+```
+
+# Distribution of responses to Democracy Questions in 2023 for All Latin American Countries
+
+
+```{r}
+library(stringr)
+
+ggplot(latin_23, aes(x = P10STGBS, fill = P10STGBS)) +
+  geom_bar() +
+  scale_fill_viridis(discrete = TRUE, name = "Response Type", labels = c(
+  "Democracy is preferable to any other kind of government",
+  "Under some circumstances, an authoritarian government \ncan be preferable to a democratic one",
+  "For people like me, it doesn’t matter whether we have \na democratic or non-democratic regime",
+  "DNK"))   +
+  ggtitle("Which of the following statements do you agree most?") +
+  xlab("Responses") +
+  scale_x_discrete(labels = c(0,1,2,3,8))  
+
+
+
+
+
+
+
+```
+
+
+```{r}
+ggplot(latin_23, aes(x = P11STGBS_A, fill = P11STGBS_A)) +
+  geom_bar() +
+  scale_fill_viridis(discrete = TRUE) +
+  ggtitle("In general, would you say you are very satisfied, quite satisfied, \nnot very satisfied, or not at all satisfied with the working of the \ndemocracy in (country) ?") +
+  xlab("Responses") +
+  theme(legend.position = "none")
+
+
+  #scale_x_discrete(labels = c(0,1,2,3,4,8))  subtitle = "  0. NA
+  #1. Very satisfied
+  #2. Quite satisfied
+  #3. Not very satisfied
+  #4. Not at all satisfied  
+  #8. DNK"
+```
+```{r}
+#latin_23$P12S = as.factor(latin_23$P12S)
+#head(latin_23$P12ST, 20)
+#table(latin_23$P12ST)
+
+# ggplot(latin_23, aes(x = latin_23$P12ST)) +
+#   geom_bar()  +
+#   ggtitle("Generally speaking, would you say that (country) is governed by a few \npowerful groups in their own interest? Or is it governed for the good of all?", subtitle = "") +
+#   xlab("Responses") + 
+#   scale_fill_discrete(name="Responses",
+#                          breaks=c("-5","0","1","2"),
+#                          labels=c("N/A", "0. DNK/NA", "1. Powerful groups in their own interest", "2. For the good of all"))
+```
+
+```{r}
+ggplot(latin_23, aes(x = P18ST_A, fill = P18ST_A)) +
+  geom_bar() +
+  scale_fill_viridis(discrete = TRUE, name = "Response Type")   +
+  ggtitle("Democracy may have problems but it is the best system of government") +
+  xlab("Responses") +
+  ylab("Count") +
+  scale_x_discrete(labels = c(0,1,2,3,4))  
+```
+
+
+
+```{r}
+ggplot(latin_23, aes(x = P18STM_B, fill = P18STM_B)) +
+  geom_bar()  +
+  scale_fill_viridis(discrete = TRUE, name = "Response Type") + 
+  ggtitle("Generally speaking, would you say that (country) is governed by a few \npowerful groups in their own interest? Or is it governed for the good of all?") +
+  xlab("Responses") + 
+  theme(legend.position = "none")
+
+```
+
+
+
+```{r}
+ggplot(latin_23, aes(x = P18N_D, fill = P18N_D)) +
+  geom_bar()  +
+  scale_fill_viridis(discrete = TRUE, name = "Response Type") + 
+  ggtitle("For democracy to work diversity of sources must be guaranteed in the media") +
+  xlab("Responses") + 
+  theme(legend.position = "none")
+
+```
+
+```{r}
+ggplot(latin_23, aes(x = P18ST_I, fill = P18ST_I)) +
+  geom_bar()  +
+  scale_fill_viridis(discrete = TRUE, name = "Response Type") + 
+  ggtitle("Democracy allows the problems we have to be solved ") +
+  xlab("Responses") + 
+  theme(legend.position = "none")
+```
+
+```{r}
+ggplot(latin_23, aes(x = P21ST, fill = P21ST)) +
+  geom_bar() +
+  scale_fill_viridis(discrete = TRUE, name = "Response Type", labels = c(
+ "NA", 
+ "Without political parties \nthere can be no democracy",
+ "Democracy can work without \nparties.",
+ "DNK"))   +
+  ggtitle("Some people say that without political parties there can be no \ndemocracy, while other say that democracy can work without parties. Which statement is closer to your views?
+") +
+  xlab("Responses") +
+  scale_x_discrete(labels = c(0,1,2,3,8)) 
+
+```
+
+```{r}
+library(dplyr)
+
+latin_23$idenpa <- trimws(latin_23$idenpa)
+table(latin_23$idenpa )
+
+Bolivia_23 <- subset(latin_23, idenpa == "Bolivia")
+ElSalvador_23 <- subset(latin_23, idenpa == "El Salvador")
+Nicaragua_23 <- subset(latin_23, idenpa == "Nicaragua")
+Venezuela_23 <- subset(latin_23, idenpa == "Venezuela")
+
+count(Venezuela_23)
+```
+
+```{r}
+datasets = list(Bolivia_23, ElSalvador_23,Venezuela_23)
+country = c("Bolivia", "El Salvador", "Venezuela")
+
+for (i in  1:length(datasets)) {
+#  if (!is.data.frame(datasets[[i]])) {
+#    stop(paste("Element", i, "is not a data frame"))
+#  }
+  
+  graph = ggplot(datasets[[i]], aes(x = P10STGBS, fill = P10STGBS)) +
+    geom_bar() +
+    scale_fill_viridis(discrete = TRUE, name = "Response Type", labels = c(
+    "Democracy is preferable to any other kind of government",
+    "Under some circumstances, an authoritarian government \ncan be preferable to a   democratic one",
+    "For people like me, it doesn’t matter whether we have \na democratic or    
+  non-democratic regime",
+    "DNK"))   +
+    ggtitle(paste(country[i],"2023: Which of the following statements do you agree most?")) +
+    xlab("Responses") +
+    scale_x_discrete(labels = c(0,1,2,3,8)) 
+  print(graph)
+}
+```
+
+
+```{r}
+for (i in  1:length(datasets)) {
+  
+  graph = ggplot(datasets[[i]], aes(x = P11STGBS_A, fill = P11STGBS_A)) +
+    geom_bar() +
+    scale_fill_viridis(discrete = TRUE) +
+    ggtitle(paste(country[i],"2023:In general, would you say you are very satisfied, quite satisfied, \nnot very satisfied, or not at all satisfied with the working of the \ndemocracy in (country) ?")) +
+    xlab("Responses") +
+    theme(legend.position = "none")
+    
+  print(graph)
+}
+```
+
+```{r}
+for (i in  1:length(datasets)) {
+  
+  graph = ggplot(datasets[[i]], aes(x = P18ST_A, fill = P18ST_A)) +
+  geom_bar() +
+  scale_fill_viridis(discrete = TRUE, name = "Response Type")   +
+  ggtitle(paste(country[i],"2023: Democracy may have problems but it is the best system of government")) +
+  xlab("Responses") +
+  ylab("Count") +
+  scale_x_discrete(labels = c(0,1,2,3,4)) 
+    
+  print(graph)
+}
+
+ 
+```
+
+```{r}
+for (i in  1:length(datasets)) {
+  graph = ggplot(datasets[[i]], aes(x = P18STM_B, fill = P18STM_B)) +
+  geom_bar()  +
+  scale_fill_viridis(discrete = TRUE, name = "Response Type") + 
+  ggtitle(paste(country[i], "2023: Generally speaking, would you say that (country) is governed by a few \npowerful groups in their own interest? Or is it governed for the good of all?")) +
+  xlab("Responses") + 
+  theme(legend.position = "none")
+  print(graph)
+}
+
+```
+
+```{r}
+for (i in  1:length(datasets)) {
+  graph = ggplot(datasets[[i]], aes(x = P18N_D, fill = P18N_D)) +
+  geom_bar()  +
+  scale_fill_viridis(discrete = TRUE, name = "Response Type") + 
+  ggtitle(paste(country[i], "2023: For democracy to work diversity of sources must be guaranteed in the media")) +
+  xlab("Responses") + 
+  theme(legend.position = "none")
+  print(graph)
+}
+```
+```{r}
+for (i in  1:length(datasets)) {
+  graph = ggplot(datasets[[i]], aes(x = P18ST_I, fill = P18ST_I)) +
+  geom_bar()  +
+  scale_fill_viridis(discrete = TRUE, name = "Response Type") + 
+  ggtitle(paste(country[i], "2023: Democracy allows the problems we have to be solved ")) +
+  xlab("Responses") + 
+  theme(legend.position = "none")
+  
+  print(graph)
+}
+```
+
+
+```{r}
+
+for (i in  1:length(datasets)) {
+  graph = ggplot(datasets[[i]], aes(x = P21ST, fill = P21ST)) +
+  geom_bar() +
+  scale_fill_viridis(discrete = TRUE, name = "Response Type", labels = c(
+ "NA", 
+ "Without political parties \nthere can be no democracy",
+ "Democracy can work without \nparties.",
+ "DNK"))   +
+ ggtitle(paste(country[i], "2023: Some people say that without political parties there can be no \ndemocracy, while other say that democracy can work without parties. Which statement is closer to your views?
+")) +
+  xlab("Responses") +
+  scale_x_discrete(labels = c(0,1,2,3,8)) 
+  
+  print(graph)
+}
+
+```
+
